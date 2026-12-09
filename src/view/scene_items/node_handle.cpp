@@ -275,6 +275,8 @@ void NodeHandle::setVisible(bool visible)
             m_visibilityTimer.start();
         }
     } else {
+        m_visibilityTimer.stop();
+
         if (m_visible) {
             m_visible = false;
 

@@ -33,6 +33,7 @@
 #include "../view/main_window.hpp"
 #include "../view/mouse_action.hpp"
 #include "../view/node_action.hpp"
+#include "../view/scene_items/node.hpp"
 #include "../view/scene_items/node_handle.hpp"
 
 #include "simple_logger.hpp"
@@ -584,14 +585,12 @@ bool ApplicationService::nodeHasImageAttached() const
     return m_editorService->nodeHasImageAttached();
 }
 
-QSizeF ApplicationService::normalizedSizeInView(const QRectF & rectInScene) const
-{
-    const auto rectInView = m_editorView->mapFromScene(rectInScene).boundingRect();
-    return { static_cast<double>(rectInView.width()) / m_editorView->width(), static_cast<double>(rectInView.height()) / m_editorView->height() };
-}
-
 void ApplicationService::paste()
 {
+    if (SceneItems::Node::lastHoveredNode()) {
+        SceneItems::Node::lastHoveredNode()->hideHandlesWithAnimation();
+    }
+
     // Create a new node from OS clipboard if text has been copied
 
     if (!QApplication::clipboard()->text().isEmpty()) {

@@ -105,6 +105,8 @@ protected:
     void dropEvent(QDropEvent * event) override;
 
     void dragMoveEvent(QDragMoveEvent * event) override;
+
+    void leaveEvent(QEvent * event) override;
 signals:
 
     void actionTriggered(StateMachine::Action action);

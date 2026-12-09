@@ -16,7 +16,6 @@
 #include "node.hpp"
 
 #include "../../../common/test_mode.hpp"
-#include "../../application/application_service.hpp"
 #include "../../application/language_service.hpp"
 #include "../../application/service_container.hpp"
 #include "../../application/settings_proxy.hpp"
@@ -140,6 +139,10 @@ void Node::removeGraphicsEdge(EdgeR edge)
 
 void Node::removeFromScene()
 {
+    if (Node::m_lastHoveredNode == this) {
+        Node::m_lastHoveredNode = nullptr;
+    }
+
     hide();
     removeHandles();
     if (scene()) {
@@ -147,13 +150,40 @@ void Node::removeFromScene()
     }
 }
 
+void Node::removeFromSceneWithAnimation()
+{
+    setHandlesVisible(false);
+
+    if (Node::m_lastHoveredNode == this) {
+        Node::m_lastHoveredNode = nullptr;
+    }
+
+    SceneItemBase::removeFromSceneWithAnimation();
+}
+
+double Node::normalizedWidthInView() const
+{
+    if (scene() && !scene()->views().isEmpty()) {
+        if (const auto * view = scene()->views().first(); view->width() > 0) {
+            return m_nodeModel->size.width() * viewScale() / view->width();
+        }
+    }
+    return 1.0;
+}
+
 void Node::raiseBody()
 {
-    const auto currentSizeRatio = SC::instance().applicationService()->normalizedSizeInView(bodyRect()).width();
+    const auto currentSizeRatio = normalizedWidthInView();
     const auto targetSizeRatio = 0.1;
-    const auto targetScale = currentSizeRatio < targetSizeRatio ? targetSizeRatio / currentSizeRatio : 1.1;
+    const auto targetScale = (currentSizeRatio > 0.0 && currentSizeRatio < targetSizeRatio) ? targetSizeRatio / currentSizeRatio : 1.1;
     raiseWithAnimation(targetScale);
     setZValue(static_cast<int>(Layers::Last) + static_cast<int>(Layers::Node));
+}
+
+void Node::lowerBody()
+{
+    lowerWithAnimation();
+    setZValue(static_cast<int>(Layers::Node));
 }
 
 void Node::raiseHandles()
@@ -161,6 +191,13 @@ void Node::raiseHandles()
     for (auto && [role, handle] : m_handles) {
         // The handles have a constant size on the screen, so they are not scaled up
         handle->setZValue(static_cast<int>(Layers::Last) + static_cast<int>(Layers::NodeHandle));
+    }
+}
+
+void Node::lowerHandles()
+{
+    for (auto && [role, handle] : m_handles) {
+        handle->setZValue(static_cast<int>(Layers::NodeHandle));
     }
 }
 
@@ -206,13 +243,13 @@ double Node::margin() const
 
 QRectF Node::boundingRect() const
 {
-    const auto margin = this->margin() * targetScale();
+    const auto margin = this->margin();
     return bodyRect().adjusted(-margin, -margin, margin, margin);
 }
 
 QRectF Node::bodyRect() const
 {
-    const auto size = m_nodeModel->size * targetScale();
+    const auto size = m_nodeModel->size;
     return { -size.width() / 2, -size.height() / 2, size.width(), size.height() };
 }
 
@@ -313,20 +350,24 @@ bool Node::pointBeyondHideHandlesDistance(const QPointF & point) const
     // The handles must be reachable at all zoom levels
     const auto handleReach = (m_handleGap + m_handleRadius * 2 + 4) / viewScale();
     const auto scaledHideHandlesDistance = std::max(hideHandlesDistance * targetScale(), handleReach);
-    return point.x() > pos().x() + scaledHideHandlesDistance + bodyRect().width() / 2 || //
-      point.x() < pos().x() - scaledHideHandlesDistance - bodyRect().width() / 2 || //
-      point.y() > pos().y() + scaledHideHandlesDistance + bodyRect().height() / 2 || //
-      point.y() < pos().y() - scaledHideHandlesDistance - bodyRect().height() / 2;
+    const auto halfWidth = m_nodeModel->size.width() * 0.5 * targetScale();
+    const auto halfHeight = m_nodeModel->size.height() * 0.5 * targetScale();
+    return point.x() > pos().x() + scaledHideHandlesDistance + halfWidth || //
+      point.x() < pos().x() - scaledHideHandlesDistance - halfWidth || //
+      point.y() > pos().y() + scaledHideHandlesDistance + halfHeight || //
+      point.y() < pos().y() - scaledHideHandlesDistance - halfHeight;
 }
 
 void Node::hideHandlesWithAnimation()
 {
-    if (m_settingsProxy->raiseNodeOnMouseHover()) {
-        lowerWithAnimation();
-        setZValue(static_cast<int>(Layers::Node));
-    }
+    lowerBody();
+    lowerHandles();
 
     setHandlesVisible(false);
+
+    if (Node::m_lastHoveredNode == this) {
+        Node::m_lastHoveredNode = nullptr;
+    }
 }
 
 void Node::highlightText(const QString & text)
@@ -340,10 +381,15 @@ void Node::highlightText(const QString & text)
 
 void Node::hoverEnterEvent(QGraphicsSceneHoverEvent * event)
 {
+    if (index() == -1 || isRemovingFromScene()) {
+        QGraphicsItem::hoverEnterEvent(event);
+        return;
+    }
+
     // This is to more quickly hide the handles of the previous node when
     // hovering on another node.
     if (Node::m_lastHoveredNode && Node::m_lastHoveredNode != this) {
-        Node::m_lastHoveredNode->setHandlesVisible(false);
+        Node::m_lastHoveredNode->hideHandlesWithAnimation();
     }
     Node::m_lastHoveredNode = this;
 
@@ -373,12 +419,23 @@ void Node::hoverLeaveEvent(QGraphicsSceneHoverEvent * event)
 
 void Node::hoverMoveEvent(QGraphicsSceneHoverEvent * event)
 {
+    if (index() == -1 || isRemovingFromScene()) {
+        QGraphicsItem::hoverMoveEvent(event);
+        return;
+    }
+
+    if (Node::m_lastHoveredNode && Node::m_lastHoveredNode != this) {
+        Node::m_lastHoveredNode->hideHandlesWithAnimation();
+    }
+    Node::m_lastHoveredNode = this;
+
     setHandlesVisible(true);
 
     // The zoom level might have changed
     updateHandlePositions();
 
     if (m_settingsProxy->raiseNodeOnMouseHover()) {
+        raiseBody();
         raiseHandles();
         updateHandlePositions();
     }
@@ -649,8 +706,7 @@ void Node::setLocation(QPointF newLocation)
 
 QRectF Node::placementBoundingRect() const
 {
-    const auto size = m_nodeModel->size;
-    return { -size.width() / 2, -size.height() / 2, size.width(), size.height() };
+    return bodyRect();
 }
 
 bool Node::selected() const

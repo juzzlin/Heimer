@@ -103,6 +103,8 @@ public:
 
     void removeFromScene() override;
 
+    void removeFromSceneWithAnimation() override;
+
     bool selected() const;
 
     void setColor(const QColor & color);
@@ -186,6 +188,12 @@ private:
     void paintSelectionRing(QPainter & painter);
 
     void paintPixmapOnEmptyBackgroundPixmap(QPixmap & emptyBackgroundPixmap);
+
+    void lowerBody();
+
+    void lowerHandles();
+
+    double normalizedWidthInView() const;
 
     void raiseBody();
 

@@ -638,6 +638,15 @@ void EditorView::dragMoveEvent(QDragMoveEvent * event)
     event->accept();
 }
 
+void EditorView::leaveEvent(QEvent * event)
+{
+    if (SceneItems::Node::lastHoveredNode()) {
+        SceneItems::Node::lastHoveredNode()->hideHandlesWithAnimation();
+    }
+
+    QGraphicsView::leaveEvent(event);
+}
+
 void EditorView::zoom(double amount)
 {
     const auto mappedSceneRect = QRectF {

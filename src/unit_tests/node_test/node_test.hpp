@@ -27,6 +27,8 @@ public:
 
 private slots:
 
+    void cleanup();
+
     void test_containsText();
 
     void test_bodyRect_shouldExcludeSelectionRing();
@@ -36,6 +38,20 @@ private slots:
     void test_handles_shouldBeOutsideNodeAtAllZoomLevels();
 
     void test_roundedRectShadow_shouldBeSolidInsideAndFadeOutside();
+
+    void test_hoverSwitchBetweenNodes_shouldLowerPreviousNode();
+
+    void test_rapidHoverAcrossNodeCluster_shouldLowerAllNodes();
+
+    void test_hideHandlesWithAnimation_shouldClearLastHoveredNodeAndLowerEvenIfSettingDisabled();
+
+    void test_rehoverAlreadyRaisedZoomedOutNode_shouldPreserveTargetScale();
+
+    void test_bodyRectAndSceneBodyRect_shouldNotDoubleScaleWhenRaised();
+
+    void test_removeFromSceneWithAnimation_shouldClearLastHoveredNodeAndFinishRemoval();
+
+    void test_hoverOnDummyNode_shouldNotRaiseOrClaimLastHovered();
 };
 
 #endif // NODE_TEST_HPP

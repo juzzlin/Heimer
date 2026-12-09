@@ -97,6 +97,7 @@ void MainWindow::connectMainMenu()
     connect(m_mainMenu, &Menus::MainMenu::settingsDialogRequested, this, [=] {
         Dialogs::SettingsDialog settingsDialog { this };
         connect(&settingsDialog, &Dialogs::SettingsDialog::autosaveEnabled, this, &MainWindow::autosaveEnabled);
+        settingsDialog.resize(3 * width() / 5, 3 * height() / 5);
         settingsDialog.exec();
     });
 

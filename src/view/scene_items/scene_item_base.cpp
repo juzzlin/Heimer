@@ -28,31 +28,44 @@ SceneItemBase::SceneItemBase()
 
 void SceneItemBase::appearWithAnimation()
 {
-    m_scaleAnimation.setDuration(m_animationDuration);
-    m_scaleAnimation.setStartValue(0.0);
-    m_scaleAnimation.setEndValue(1.0);
+    if (m_removingFromScene) {
+        return;
+    }
+
+    const auto startScale = m_scaleAnimation.state() == QAbstractAnimation::Running ? scale() : 0.0;
+    const auto startOpacity = m_opacityAnimation.state() == QAbstractAnimation::Running ? opacity() : 0.0;
+
+    m_targetScale = 1.0;
     m_scaleAnimation.stop();
+    m_scaleAnimation.setDuration(m_animationDuration);
+    m_scaleAnimation.setStartValue(startScale);
+    m_scaleAnimation.setEndValue(m_targetScale);
     m_scaleAnimation.start();
 
-    m_opacityAnimation.setDuration(m_animationDuration);
-    m_opacityAnimation.setStartValue(0.0);
-    m_opacityAnimation.setEndValue(m_animationOpacity);
     m_opacityAnimation.stop();
+    m_opacityAnimation.setDuration(m_animationDuration);
+    m_opacityAnimation.setStartValue(startOpacity);
+    m_opacityAnimation.setEndValue(m_animationOpacity);
     m_opacityAnimation.start();
 }
 
 void SceneItemBase::disappearWithAnimation()
 {
+    if (m_removingFromScene) {
+        return;
+    }
+
+    m_targetScale = 0.0;
+    m_scaleAnimation.stop();
     m_scaleAnimation.setDuration(m_animationDuration);
     m_scaleAnimation.setStartValue(scale());
-    m_scaleAnimation.setEndValue(0.0);
-    m_scaleAnimation.stop();
+    m_scaleAnimation.setEndValue(m_targetScale);
     m_scaleAnimation.start();
 
+    m_opacityAnimation.stop();
     m_opacityAnimation.setDuration(m_animationDuration);
     m_opacityAnimation.setStartValue(opacity());
     m_opacityAnimation.setEndValue(0.0);
-    m_opacityAnimation.stop();
     m_opacityAnimation.start();
 }
 
@@ -62,33 +75,53 @@ void SceneItemBase::removeFromScene()
 
 void SceneItemBase::removeFromSceneWithAnimation()
 {
-    connect(&m_scaleAnimation, &QPropertyAnimation::finished, this, &SceneItemBase::removeFromScene);
+    if (m_removingFromScene) {
+        return;
+    }
+
+    m_removingFromScene = true;
+    m_targetScale = 0.0;
+
+    m_scaleAnimation.stop();
+    connect(&m_scaleAnimation, &QPropertyAnimation::finished, this, &SceneItemBase::removeFromScene, Qt::SingleShotConnection);
 
     m_scaleAnimation.setDuration(m_animationDuration);
     m_scaleAnimation.setStartValue(scale());
-    m_scaleAnimation.setEndValue(0.0);
+    m_scaleAnimation.setEndValue(m_targetScale);
+    m_scaleAnimation.start();
+}
+
+void SceneItemBase::startScaleAnimation(qreal targetScale)
+{
+    if (m_removingFromScene) {
+        return;
+    }
+
+    if (qFuzzyCompare(m_targetScale, targetScale) && (m_scaleAnimation.state() == QAbstractAnimation::Running || qFuzzyCompare(scale(), targetScale))) {
+        return;
+    }
+
+    m_targetScale = targetScale;
     m_scaleAnimation.stop();
+    m_scaleAnimation.setDuration(m_animationDuration);
+    m_scaleAnimation.setStartValue(scale());
+    m_scaleAnimation.setEndValue(m_targetScale);
     m_scaleAnimation.start();
 }
 
 void SceneItemBase::raiseWithAnimation(double targetScale)
 {
-    m_targetScale = targetScale;
-    m_scaleAnimation.setDuration(m_animationDuration);
-    m_scaleAnimation.setStartValue(scale());
-    m_scaleAnimation.setEndValue(targetScale);
-    m_scaleAnimation.stop();
-    m_scaleAnimation.start();
+    startScaleAnimation(targetScale);
 }
 
 void SceneItemBase::lowerWithAnimation()
 {
-    m_targetScale = 1.0;
-    m_scaleAnimation.setDuration(m_animationDuration);
-    m_scaleAnimation.setStartValue(scale());
-    m_scaleAnimation.setEndValue(m_targetScale);
-    m_scaleAnimation.stop();
-    m_scaleAnimation.start();
+    startScaleAnimation(1.0);
+}
+
+bool SceneItemBase::isRemovingFromScene() const
+{
+    return m_removingFromScene;
 }
 
 void SceneItemBase::enableShadowEffect(bool)

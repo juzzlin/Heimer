@@ -56,15 +56,22 @@ public:
 
     qreal targetScale() const;
 
+protected:
+    bool isRemovingFromScene() const;
+
 protected slots:
     virtual void retranslate();
 
 private:
+    void startScaleAnimation(qreal targetScale);
+
     int m_animationDuration = 75;
 
     qreal m_animationOpacity = 1.0;
 
     qreal m_targetScale = 1.0;
+
+    bool m_removingFromScene = false;
 
     QPropertyAnimation m_opacityAnimation;
 

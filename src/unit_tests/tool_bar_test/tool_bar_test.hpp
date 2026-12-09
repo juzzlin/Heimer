@@ -28,6 +28,8 @@ private slots:
 
     void init();
 
+    void cleanup();
+
     void cleanupTestCase();
 
     void test_showGrid_checkingShouldEmitCheckedAndSaveState();
@@ -39,6 +41,17 @@ private slots:
     void test_loadSettings_shouldRestoreCheckBoxStates();
 
     void test_loadSettings_shouldEmitGridVisibleChangedWhenGridIsVisible();
+
+    void test_loadSettings_shouldRestoreGridSizeAndEmitGridSizeChanged();
+
+    void test_retranslate_shouldPreserveWidgetStatesAndNotEmitSignals();
+
+    void test_retranslate_shouldNotLeakObjects();
+
+    void test_retranslate_bootWithTranslatorInstalled_shouldKeepLoadedGridSizeAndUpdateTranslations();
+
+private:
+    bool m_waitForAsyncTimers = false;
 };
 
 #endif // TOOL_BAR_TEST_HPP

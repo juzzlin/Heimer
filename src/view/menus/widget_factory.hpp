@@ -16,12 +16,11 @@
 #ifndef WIDGET_FACTORY_HPP
 #define WIDGET_FACTORY_HPP
 
-#include <QString>
-
 #include <utility>
 
 class QGroupBox;
 class QHBoxLayout;
+class QLabel;
 class QLayout;
 class QPushButton;
 class QVBoxLayout;
@@ -32,7 +31,7 @@ namespace Menus::WidgetFactory {
 
 std::pair<QWidget *, QWidgetAction *> buildToolBarWidgetAction(QWidget & widget, QWidget & parent);
 
-std::pair<QWidget *, QWidgetAction *> buildToolBarWidgetActionWithLabel(QString label, QWidget & widget, QWidget & parent);
+std::pair<QWidget *, QWidgetAction *> buildToolBarWidgetActionWithLabel(QLabel & label, QWidget & widget, QWidget & parent);
 
 } // namespace Menus::WidgetFactory
 

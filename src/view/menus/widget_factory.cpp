@@ -33,12 +33,12 @@ std::pair<QWidget *, QWidgetAction *> buildToolBarWidgetAction(QWidget & widget,
     return { &widget, action };
 }
 
-std::pair<QWidget *, QWidgetAction *> buildToolBarWidgetActionWithLabel(QString labelText, QWidget & widget, QWidget & parent)
+std::pair<QWidget *, QWidgetAction *> buildToolBarWidgetActionWithLabel(QLabel & label, QWidget & widget, QWidget & parent)
 {
     const auto dummyWidget = new QWidget { &parent };
     const auto layout = new QHBoxLayout { dummyWidget };
     dummyWidget->setLayout(layout);
-    layout->addWidget(new QLabel { labelText });
+    layout->addWidget(&label);
     layout->addWidget(&widget);
     layout->setContentsMargins(0, 0, 0, 0);
     const auto action = new QWidgetAction { &parent };

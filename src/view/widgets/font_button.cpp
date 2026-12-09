@@ -19,6 +19,7 @@
 
 #include "simple_logger.hpp"
 
+#include <QEvent>
 #include <QFont>
 #include <QFontDialog>
 
@@ -29,7 +30,7 @@ static const auto TAG = "FontButton";
 FontButton::FontButton(QWidget * parent)
   : QPushButton { parent }
 {
-    setText(tr("Font") + Constants::Misc::threeDots());
+    retranslate();
 
     connect(this, &QPushButton::clicked, this, [=] {
         bool ok;
@@ -46,6 +47,20 @@ FontButton::FontButton(QWidget * parent)
             emit fontChanged(font);
         }
     });
+}
+
+void FontButton::changeEvent(QEvent * event)
+{
+    if (event->type() == QEvent::LanguageChange) {
+        retranslate();
+    }
+
+    QPushButton::changeEvent(event);
+}
+
+void FontButton::retranslate()
+{
+    setText(tr("Font") + Constants::Misc::threeDots());
 }
 
 void FontButton::updateFont(const QFont & font)

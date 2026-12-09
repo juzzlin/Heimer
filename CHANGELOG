@@ -60,6 +60,10 @@ Bug fixes:
 
 * Don't zoom out on horizontal scrolling
 
+* Fix toolbar state on startup and language change
+  - E.g. grid size was reset to 0 and "Show grid" unchecked while the
+    saved grid size remained active
+
 Other:
 
 * Fix GitHub Issue #250: Refactor CMakeLists.txt for Qt 6

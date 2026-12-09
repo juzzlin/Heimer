@@ -24,6 +24,7 @@ class QCheckBox;
 class QDoubleSpinBox;
 class QEvent;
 class QFont;
+class QLabel;
 class QLineEdit;
 class QPushButton;
 class QSpinBox;
@@ -104,6 +105,18 @@ private:
     void initialize();
 
     void retranslate();
+
+    QLabel * m_arrowSizeLabel = nullptr;
+
+    QLabel * m_cornerRadiusLabel = nullptr;
+
+    QLabel * m_edgeWidthLabel = nullptr;
+
+    QLabel * m_gridSizeLabel = nullptr;
+
+    QLabel * m_searchLabel = nullptr;
+
+    QLabel * m_textSizeLabel = nullptr;
 
     QCheckBox * m_autoSnapCheckBox = nullptr;
 

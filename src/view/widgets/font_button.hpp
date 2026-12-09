@@ -18,6 +18,7 @@
 
 #include <QPushButton>
 
+class QEvent;
 class QFont;
 
 namespace Widgets {
@@ -29,6 +30,8 @@ class FontButton : public QPushButton
 public:
     explicit FontButton(QWidget * parent = nullptr);
 
+    void retranslate();
+
     void setDefaultPointSize(int defaultPointSize);
 
 signals:
@@ -37,6 +40,9 @@ signals:
     void fontChanged(const QFont & font);
 
     void fontSizeChanged(int pointSize);
+
+protected:
+    void changeEvent(QEvent * event) override;
 
 private:
     void updateFont(const QFont & font);

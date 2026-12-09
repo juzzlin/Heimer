@@ -27,6 +27,7 @@
 #include <QEvent>
 #include <QFont>
 #include <QFontDialog>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
@@ -43,15 +44,22 @@ ToolBar::ToolBar()
 
 void ToolBar::createComponents()
 {
-    m_autoSnapCheckBox = new QCheckBox { tr("Auto snap"), this };
-    m_copyOnDragCheckBox = new QCheckBox { tr("Copy on drag"), this };
+    m_arrowSizeLabel = new QLabel { this };
+    m_cornerRadiusLabel = new QLabel { this };
+    m_edgeWidthLabel = new QLabel { this };
+    m_gridSizeLabel = new QLabel { this };
+    m_searchLabel = new QLabel { this };
+    m_textSizeLabel = new QLabel { this };
+
+    m_autoSnapCheckBox = new QCheckBox { this };
+    m_copyOnDragCheckBox = new QCheckBox { this };
     m_cornerRadiusSpinBox = new QSpinBox { this };
     m_arrowSizeSpinBox = new QDoubleSpinBox { this };
     m_edgeWidthSpinBox = new QDoubleSpinBox { this };
     m_fontButton = new Widgets::FontButton { this };
     m_gridSizeSpinBox = new QSpinBox { this };
     m_searchLineEdit = new QLineEdit { this };
-    m_showGridCheckBox = new QCheckBox { tr("Show grid"), this };
+    m_showGridCheckBox = new QCheckBox { this };
     m_textSizeSpinBox = new QSpinBox { this };
 }
 
@@ -100,9 +108,6 @@ void ToolBar::addActions()
     addSeparator();
 
     addWidget(m_copyOnDragCheckBox);
-    m_copyOnDragCheckBox->setToolTip(tr("Copy style from parent node on drag"));
-
-    m_autoSnapCheckBox->setToolTip(tr("Automatically snap existing nodes to the grid when grid size changes"));
 
     m_searchLineEdit->setClearButtonEnabled(true);
 }
@@ -112,6 +117,8 @@ void ToolBar::initialize()
     createComponents();
 
     addActions();
+
+    retranslate();
 }
 
 void ToolBar::changeEvent(QEvent * event)
@@ -119,12 +126,26 @@ void ToolBar::changeEvent(QEvent * event)
     if (event->type() == QEvent::LanguageChange) {
         retranslate();
     }
+
+    QToolBar::changeEvent(event);
 }
 
 void ToolBar::retranslate()
 {
-    clear();
-    initialize();
+    m_arrowSizeLabel->setText(tr("Arrow size:"));
+    m_edgeWidthLabel->setText(tr("Edge width:"));
+    m_textSizeLabel->setText(tr("Text size:"));
+    m_cornerRadiusLabel->setText(tr("Corner radius:"));
+    m_gridSizeLabel->setText(tr("Grid size:"));
+    m_searchLabel->setText(tr("Search:"));
+
+    m_fontButton->retranslate();
+
+    m_showGridCheckBox->setText(tr("Show grid"));
+    m_autoSnapCheckBox->setText(tr("Auto snap"));
+    m_autoSnapCheckBox->setToolTip(tr("Automatically snap existing nodes to the grid when grid size changes"));
+    m_copyOnDragCheckBox->setText(tr("Copy on drag"));
+    m_copyOnDragCheckBox->setToolTip(tr("Copy style from parent node on drag"));
 }
 
 bool ToolBar::autoSnapEnabled() const
@@ -151,7 +172,7 @@ QWidgetAction * ToolBar::createCornerRadiusAction()
     const auto signal = QOverload<int>::of(&QSpinBox::valueChanged);
     connect(m_cornerRadiusSpinBox, signal, this, &ToolBar::cornerRadiusChanged);
 
-    return WidgetFactory::buildToolBarWidgetActionWithLabel(tr("Corner radius:"), *m_cornerRadiusSpinBox, *this).second;
+    return WidgetFactory::buildToolBarWidgetActionWithLabel(*m_cornerRadiusLabel, *m_cornerRadiusSpinBox, *this).second;
 }
 
 QWidgetAction * ToolBar::createArrowSizeAction()
@@ -164,7 +185,7 @@ QWidgetAction * ToolBar::createArrowSizeAction()
     const auto signal = QOverload<double>::of(&QDoubleSpinBox::valueChanged);
     connect(m_arrowSizeSpinBox, signal, this, &ToolBar::arrowSizeChanged);
 
-    return WidgetFactory::buildToolBarWidgetActionWithLabel(tr("Arrow size:"), *m_arrowSizeSpinBox, *this).second;
+    return WidgetFactory::buildToolBarWidgetActionWithLabel(*m_arrowSizeLabel, *m_arrowSizeSpinBox, *this).second;
 }
 
 QWidgetAction * ToolBar::createEdgeWidthAction()
@@ -177,7 +198,7 @@ QWidgetAction * ToolBar::createEdgeWidthAction()
     const auto signal = QOverload<double>::of(&QDoubleSpinBox::valueChanged);
     connect(m_edgeWidthSpinBox, signal, this, &ToolBar::edgeWidthChanged);
 
-    return WidgetFactory::buildToolBarWidgetActionWithLabel(tr("Edge width:"), *m_edgeWidthSpinBox, *this).second;
+    return WidgetFactory::buildToolBarWidgetActionWithLabel(*m_edgeWidthLabel, *m_edgeWidthSpinBox, *this).second;
 }
 
 QWidgetAction * ToolBar::createFontAction()
@@ -205,7 +226,7 @@ QWidgetAction * ToolBar::createGridSizeAction()
     });
     connect(m_gridSizeSpinBox, signal, Settings::Custom::saveGridSize);
 
-    return WidgetFactory::buildToolBarWidgetActionWithLabel(tr("Grid size:"), *m_gridSizeSpinBox, *this).second;
+    return WidgetFactory::buildToolBarWidgetActionWithLabel(*m_gridSizeLabel, *m_gridSizeSpinBox, *this).second;
 }
 
 QWidgetAction * ToolBar::createSearchAction()
@@ -227,7 +248,7 @@ QWidgetAction * ToolBar::createSearchAction()
         searchTimer->start(0);
     });
 
-    return WidgetFactory::buildToolBarWidgetActionWithLabel(tr("Search:"), *m_searchLineEdit, *this).second;
+    return WidgetFactory::buildToolBarWidgetActionWithLabel(*m_searchLabel, *m_searchLineEdit, *this).second;
 }
 
 QWidgetAction * ToolBar::createTextSizeAction()
@@ -239,7 +260,7 @@ QWidgetAction * ToolBar::createTextSizeAction()
     const auto signal = QOverload<int>::of(&QSpinBox::valueChanged);
     connect(m_textSizeSpinBox, signal, this, &ToolBar::textSizeChanged);
 
-    return WidgetFactory::buildToolBarWidgetActionWithLabel(tr("Text size:"), *m_textSizeSpinBox, *this).second;
+    return WidgetFactory::buildToolBarWidgetActionWithLabel(*m_textSizeLabel, *m_textSizeSpinBox, *this).second;
 }
 
 void ToolBar::enableWidgetSignals(bool enable)
